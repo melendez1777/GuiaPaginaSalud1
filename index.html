@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🏥 Sistema de Atención Estudiantil - Gestión del Proyecto</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #059669;
+      --warning: #f59e0b;
+      --danger: #dc2626;
+      --dark: #1e293b;
+      --light: #f8fafc;
+      --gray: #64748b;
+      --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      color: var(--dark);
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%);
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: linear-gradient(120deg, var(--primary), var(--secondary));
+      color: white;
+      border-radius: 16px;
+      margin-bottom: 2rem;
+      box-shadow: var(--card-shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: pulse 8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    header p {
+      font-size: 1.1rem;
+      opacity: 0.95;
+      max-width: 700px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .intro {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      box-shadow: var(--card-shadow);
+      border-left: 4px solid var(--primary);
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .module-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--card-shadow);
+      transition: var(--transition);
+      border-top: 4px solid var(--primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .module-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .module-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    .module-card.bd { border-top-color: #8b5cf6; }
+    .module-card.backend { border-top-color: #0ea5e9; }
+    .module-card.frontend { border-top-color: #ec4899; }
+    .module-card.inventory { border-top-color: #f59e0b; }
+    .module-card.integration { border-top-color: #10b981; }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .module-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .bd .module-icon { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+    .backend .module-icon { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+    .frontend .module-icon { background: linear-gradient(135deg, #db2777, #f472b6); }
+    .inventory .module-icon { background: linear-gradient(135deg, #d97706, #fbbf24); }
+    .integration .module-icon { background: linear-gradient(135deg, #059669, #34d399); }
+
+    .module-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .module-subtitle {
+      color: var(--gray);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    .tasks-list {
+      list-style: none;
+      margin: 1rem 0;
+    }
+
+    .tasks-list li {
+      padding: 0.5rem 0;
+      padding-left: 1.5rem;
+      position: relative;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .tasks-list li:last-child {
+      border-bottom: none;
+    }
+
+    .tasks-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--secondary);
+      font-weight: bold;
+    }
+
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+
+    .tech-tag {
+      background: #dbeafe;
+      color: var(--primary-dark);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .bd .tech-tag { background: #ede9fe; color: #6d28d9; }
+    .backend .tech-tag { background: #e0f2fe; color: #0369a1; }
+    .frontend .tech-tag { background: #fce7f3; color: #be185d; }
+    .inventory .tech-tag { background: #fef3c7; color: #b45309; }
+    .integration .tech-tag { background: #d1fae5; color: #047857; }
+
+    .deliverable {
+      background: #f1f5f9;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin: 0.75rem 0;
+      font-size: 0.95rem;
+    }
+
+    .time-estimate {
+      display: inline-block;
+      background: var(--warning);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-top: 0.5rem;
+    }
+
+    .section {
+      background: white;
+      border-radius: 16px;
+      padding: 1.8rem;
+      margin-bottom: 2rem;
+      box-shadow: var(--card-shadow);
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .timeline-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.95rem;
+    }
+
+    .timeline-table th {
+      background: var(--primary);
+      color: white;
+      padding: 0.85rem;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .timeline-table td {
+      padding: 0.85rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .timeline-table tr:hover {
+      background: #f8fafc;
+    }
+
+    .folder-structure {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1.25rem;
+      border-radius: 10px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      margin: 1rem 0;
+      line-height: 1.5;
+    }
+
+    .folder-structure .comment {
+      color: #94a3b8;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .tool-card {
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      transition: var(--transition);
+    }
+
+    .tool-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .tool-card a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .tool-card a:hover {
+      text-decoration: underline;
+    }
+
+    .recommendations-list {
+      list-style: none;
+      margin: 1rem 0;
+    }
+
+    .recommendations-list li {
+      padding: 0.75rem 0;
+      padding-left: 2rem;
+      position: relative;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .recommendations-list li::before {
+      content: "💡";
+      position: absolute;
+      left: 0;
+      font-size: 1.1rem;
+    }
+
+    .steps-list {
+      counter-reset: step-counter;
+      list-style: none;
+      margin: 1rem 0;
+    }
+
+    .steps-list li {
+      counter-increment: step-counter;
+      padding: 1rem;
+      padding-left: 3.5rem;
+      position: relative;
+      margin-bottom: 0.75rem;
+      background: #f8fafc;
+      border-radius: 10px;
+      border-left: 3px solid var(--secondary);
+    }
+
+    .steps-list li::before {
+      content: counter(step-counter);
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      background: var(--secondary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+
+    .final-message {
+      background: linear-gradient(135deg, var(--secondary), #047857);
+      color: white;
+      padding: 1.8rem;
+      border-radius: 16px;
+      text-align: center;
+      margin: 2rem 0;
+      font-style: italic;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .final-message::before {
+      content: """;
+      position: absolute;
+      top: -20px;
+      left: 20px;
+      font-size: 8rem;
+      opacity: 0.15;
+      font-family: Georgia, serif;
+      line-height: 1;
+    }
+
+    .cta-section {
+      text-align: center;
+      padding: 2rem;
+      background: white;
+      border-radius: 16px;
+      margin-top: 2rem;
+      box-shadow: var(--card-shadow);
+    }
+
+    .cta-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.85rem 1.75rem;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-size: 1rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: #eff6ff;
+      transform: translateY(-2px);
+    }
+
+    .code-block {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      margin: 0.75rem 0;
+      line-height: 1.5;
+    }
+
+    .code-block.sql { border-left: 4px solid #8b5cf6; }
+    .code-block.js { border-left: 4px solid #f59e0b; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-left: 0.5rem;
+    }
+
+    .status-pending { background: #fef3c7; color: #b45309; }
+    .status-done { background: #d1fae5; color: #047857; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--gray);
+      font-size: 0.95rem;
+      margin-top: 2rem;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.8rem;
+      }
+      
+      .modules-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .timeline-table {
+        font-size: 0.85rem;
+      }
+      
+      .timeline-table th,
+      .timeline-table td {
+        padding: 0.6rem;
+      }
+      
+      .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .btn {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+      }
+    }
+
+    .collapsible {
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .collapsible-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+
+    .collapsible-content.active {
+      max-height: 1000px;
+    }
+
+    .toggle-icon {
+      transition: transform 0.3s ease;
+    }
+
+    .collapsible.active .toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    .highlight {
+      background: linear-gradient(120deg, rgba(37, 99, 235, 0.15), rgba(5, 150, 105, 0.15));
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🏥 Sistema de Atención Estudiantil</h1>
+      <p>Plan de trabajo colaborativo para 5 integrantes • Desarrollo Full-Stack • Gestión de Salud Escolar</p>
+    </header>
+
+    <div class="intro">
+      <h2>📌 Objetivo del Proyecto</h2>
+      <p>Dividir el trabajo en <span class="highlight">5 módulos claros</span> para que cada integrante del equipo tenga una tarea específica, bien definida y con entregables concretos. Así avanzarán en paralelo sin solaparse y podrán integrar todo al final.</p>
+    </div>
+
+    <h2 class="section-title">🔹 Distribución de Tareas para el Equipo</h2>
+    <div class="modules-grid">
+      <!-- Módulo 1: Base de Datos -->
+      <div class="module-card bd">
+        <div class="module-header">
+          <div class="module-icon">1</div>
+          <div>
+            <div class="module-title">Base de Datos</div>
+            <div class="module-subtitle">SQL + Diseño ER</div>
+          </div>
+        </div>
+        <p><strong>Responsable:</strong> Diseñar y crear la estructura de la base de datos, tablas, relaciones y consultas clave.</p>
+        
+        <ul class="tasks-list">
+          <li>Diseñar esquema de BD (dbdiagram.io / Lucidchart)</li>
+          <li>Crear script SQL para generar tablas</li>
+          <li>Definir consultas clave (búsqueda, actualización, reportes)</li>
+          <li>Crear datos de prueba (10-15 registros por tabla)</li>
+        </ul>
+        
+        <div class="tech-stack">
+          <span class="tech-tag">MySQL</span>
+          <span class="tech-tag">PostgreSQL</span>
+          <span class="tech-tag">SQLite</span>
+          <span class="tech-tag">dbdiagram.io</span>
+        </div>
+        
+        <div class="deliverable">
+          <strong>📦 Entregable:</strong> Archivo <code>.sql</code> con esquema + datos de prueba • Diagrama ER en PDF/PNG
+        </div>
+        <div class="time-estimate">⏱️ 3-5 días</div>
+      </div>
+
+      <!-- Módulo 2: Backend -->
+      <div class="module-card backend">
+        <div class="module-header">
+          <div class="module-icon">2</div>
+          <div>
+            <div class="module-title">Backend</div>
+            <div class="module-subtitle">Lógica del Sistema</div>
+          </div>
+        </div>
+        <p><strong>Responsable:</strong> Desarrollar la lógica del servidor, APIs y conexión con la base de datos.</p>
+        
+        <ul class="tasks-list">
+          <li>Configurar entorno (Python+Flask o Node+Express)</li>
+          <li>Crear APIs REST para Usuarios, Atenciones, Inventario</li>
+          <li>Implementar lógica de negocio (validaciones, stock, alertas)</li>
+          <li>Conectar backend con BD (SQLAlchemy / Sequelize)</li>
+        </ul>
+        
+        <div class="code-block js">
+// Ejemplo: Buscar estudiante por código
+fetch(`/api/usuarios/${codigo}`)
+  .then(res => res.json())
+  .then(data => mostrarFicha(data));
+        </div>
+        
+        <div class="tech-stack">
+          <span class="tech-tag">Python/Flask</span>
+          <span class="tech-tag">Node.js/Express</span>
+          <span class="tech-tag">SQLAlchemy</span>
+          <span class="tech-tag">Postman</span>
+        </div>
+        
+        <div class="deliverable">
+          <strong>📦 Entregable:</strong> Código en <code>backend/</code> • Documentación de APIs (Swagger/Postman)
+        </div>
+        <div class="time-estimate">⏱️ 5-7 días</div>
+      </div>
+
+      <!-- Módulo 3: Frontend -->
+      <div class="module-card frontend">
+        <div class="module-header">
+          <div class="module-icon">3</div>
+          <div>
+            <div class="module-title">Frontend</div>
+            <div class="module-subtitle">Interfaz de Usuario</div>
+          </div>
+        </div>
+        <p><strong>Responsable:</strong> Desarrollar la interfaz gráfica para que los usuarios interactúen con el sistema.</p>
+        
+        <ul class="tasks-list">
+          <li>Diseñar pantallas principales (inicio, ficha, atención, inventario)</li>
+          <li>Implementar interacción con backend (fetch/axios)</li>
+          <li>Validaciones en frontend (campos obligatorios, estados)</li>
+          <li>Estilo responsivo con Bootstrap/Tailwind CSS</li>
+        </ul>
+        
+        <div class="tech-stack">
+          <span class="tech-tag">React.js</span>
+          <span class="tech-tag">Vue.js</span>
+          <span class="tech-tag">Bootstrap</span>
+          <span class="tech-tag">Tailwind CSS</span>
+        </div>
+        
+        <div class="deliverable">
+          <strong>📦 Entregable:</strong> Código en <code>frontend/</code> • Interfaz funcional conectada al backend
+        </div>
+        <div class="time-estimate">⏱️ 7-10 días</div>
+      </div>
+
+      <!-- Módulo 4: Inventario + Reportes -->
+      <div class="module-card inventory">
+        <div class="module-header">
+          <div class="module-icon">4</div>
+          <div>
+            <div class="module-title">Inventario + Reportes</div>
+            <div class="module-subtitle">Módulo Estadístico</div>
+          </div>
+        </div>
+        <p><strong>Responsable:</strong> Implementar el módulo de inventario (CRUD) y los reportes estadísticos.</p>
+        
+        <ul class="tasks-list">
+          <li>Frontend: Tabla de medicamentos con CRUD + búsqueda en tiempo real</li>
+          <li>Backend: APIs para CRUD + actualización automática de stock</li>
+          <li>Reportes: Filtros por fecha, exportación a Excel/PDF</li>
+          <li>Consultas SQL para estadísticas (enfermedades frecuentes, rangos de edad)</li>
+        </ul>
+        
+        <div class="code-block sql">
+-- Enfermedades más frecuentes
+SELECT causa, COUNT(*) as total
+FROM Atenciones
+GROUP BY causa
+ORDER BY total DESC;
+        </div>
+        
+        <div class="tech-stack">
+          <span class="tech-tag">React + axios</span>
+          <span class="tech-tag">jsxlsx</span>
+          <span class="tech-tag">pdf-lib</span>
+          <span class="tech-tag">pandas</span>
+        </div>
+        
+        <div class="deliverable">
+          <strong>📦 Entregable:</strong> Módulo de inventario y reportes integrado en frontend/backend
+        </div>
+        <div class="time-estimate">⏱️ 5-7 días</div>
+      </div>
+
+      <!-- Módulo 5: Integración + Pruebas -->
+      <div class="module-card integration">
+        <div class="module-header">
+          <div class="module-icon">5</div>
+          <div>
+            <div class="module-title">Integración + Pruebas</div>
+            <div class="module-subtitle">Documentación</div>
+          </div>
+        </div>
+        <p><strong>Responsable:</strong> Unir todos los módulos, hacer pruebas y documentar el sistema.</p>
+        
+        <ul class="tasks-list">
+          <li>Integrar frontend + backend + base de datos</li>
+          <li>Pruebas unitarias, de integración y de usuario</li>
+          <li>Documentación: manual de usuario, técnico y guía de instalación</li>
+          <li>Despliegue opcional en servidores gratuitos (Render, Vercel, Railway)</li>
+        </ul>
+        
+        <div class="tech-stack">
+          <span class="tech-tag">Git/GitHub</span>
+          <span class="tech-tag">Postman</span>
+          <span class="tech-tag">pytest/Jest</span>
+          <span class="tech-tag">Markdown</span>
+        </div>
+        
+        <div class="deliverable">
+          <strong>📦 Entregable:</strong> Sistema integrado en GitHub • Documentación en PDF/Markdown
+        </div>
+        <div class="time-estimate">⏱️ 5-7 días</div>
+      </div>
+    </div>
+
+    <!-- Cronograma -->
+    <div class="section">
+      <h2 class="section-title">📅 Cronograma Sugerido (4 Semanas)</h2>
+      <div style="overflow-x: auto;">
+        <table class="timeline-table">
+          <thead>
+            <tr>
+              <th>Semana</th>
+              <th>BD (1)</th>
+              <th>Backend (2)</th>
+              <th>Frontend (3)</th>
+              <th>Inventario (4)</th>
+              <th>Integración (5)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Semana 1</strong></td>
+              <td>Diseñar esquema + crear tablas</td>
+              <td>Configurar entorno + APIs básicas</td>
+              <td>Diseñar pantallas (Figma)</td>
+              <td>Diseñar estructura de inventario</td>
+              <td>Revisar requisitos y coordinar</td>
+            </tr>
+            <tr>
+              <td><strong>Semana 2</strong></td>
+              <td>Datos de prueba + consultas clave</td>
+              <td>APIs de usuarios/atenciones</td>
+              <td>Pantallas estáticas</td>
+              <td>CRUD de inventario</td>
+              <td>Ayudar en pruebas unitarias</td>
+            </tr>
+            <tr>
+              <td><strong>Semana 3</strong></td>
+              <td>Optimizar consultas</td>
+              <td>Conectar backend con BD</td>
+              <td>Conectar frontend con backend (mock)</td>
+              <td>Implementar reportes</td>
+              <td>Empezar documentación</td>
+            </tr>
+            <tr>
+              <td><strong>Semana 4</strong></td>
+              <td>Soporte a backend</td>
+              <td>Pruebas de APIs</td>
+              <td>Pruebas de interfaz</td>
+              <td>Pruebas de inventario/reportes</td>
+              <td>Integración final + pruebas completas</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Estructura de Carpetas -->
+    <div class="section">
+      <h2 class="section-title">📂 Estructura de Carpetas del Proyecto</h2>
+      <p>Para trabajar ordenadamente, usen esta estructura en un <strong>repositorio de GitHub</strong>:</p>
+      <div class="folder-structure">
+proyecto-atencion-estudiantes/
+│
+├── backend/                  <span class="comment"># Integrante 2</span>
+│   ├── app.py                <span class="comment"># Código principal (Flask/Express)</span>
+│   ├── models/               <span class="comment"># Modelos de la BD</span>
+│   ├── routes/               <span class="comment"># Rutas/APIs</span>
+│   └── requirements.txt      <span class="comment"># Dependencias (Python)</span>
+│
+├── frontend/                 <span class="comment"># Integrante 3 + 4</span>
+│   ├── public/               <span class="comment"># Archivos estáticos</span>
+│   ├── src/
+│   │   ├── components/       <span class="comment"># Componentes React</span>
+│   │   ├── pages/            <span class="comment"># Pantallas principales</span>
+│   │   ├── App.js            <span class="comment"># Ruteo principal</span>
+│   │   └── index.js
+│   └── package.json          <span class="comment"># Dependencias</span>
+│
+├── database/                 <span class="comment"># Integrante 1</span>
+│   ├── schema.sql            <span class="comment"># Esquema de la BD</span>
+│   ├── data.sql              <span class="comment"># Datos de prueba</span>
+│   └── diagram.png           <span class="comment"># Diagrama ER</span>
+│
+├── docs/                     <span class="comment"># Integrante 5</span>
+│   ├── manual_usuario.md
+│   ├── manual_tecnico.md
+│   └── guia_instalacion.md
+│
+└── README.md                 <span class="comment"># Descripción general</span>
+      </div>
+    </div>
+
+    <!-- Herramientas Recomendadas -->
+    <div class="section">
+      <h2 class="section-title">🔧 Herramientas Recomendadas</h2>
+      <div class="tools-grid">
+        <div class="tool-card">
+          <strong>GitHub</strong><br>
+          <small>Control de versiones</small><br>
+          <a href="https://github.com" target="_blank">github.com</a>
+        </div>
+        <div class="tool-card">
+          <strong>dbdiagram.io</strong><br>
+          <small>Diagrama ER de la BD</small><br>
+          <a href="https://dbdiagram.io" target="_blank">dbdiagram.io</a>
+        </div>
+        <div class="tool-card">
+          <strong>Postman</strong><br>
+          <small>Probar APIs del backend</small><br>
+          <a href="https://postman.com" target="_blank">postman.com</a>
+        </div>
+        <div class="tool-card">
+          <strong>Figma</strong><br>
+          <small>Diseñar interfaces</small><br>
+          <a href="https://figma.com" target="_blank">figma.com</a>
+        </div>
+        <div class="tool-card">
+          <strong>Trello/Notion</strong><br>
+          <small>Organizar tareas</small><br>
+          <a href="https://trello.com" target="_blank">trello.com</a>
+        </div>
+        <div class="tool-card">
+          <strong>MySQL Workbench</strong><br>
+          <small>Administrar la BD</small><br>
+          <a href="https://mysql.com" target="_blank">mysql.com</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recomendaciones para el Equipo -->
+    <div class="section">
+      <h2 class="section-title">📌 Recomendaciones para el Trabajo en Equipo</h2>
+      <ul class="recommendations-list">
+        <li><strong>Reuniones diarias (15-30 min)</strong>: Usen Discord, Zoom o Google Meet. Cada integrante reporta: ¿Qué hizo ayer? ¿Qué hará hoy? ¿Qué bloqueos tiene?</li>
+        <li><strong>Comunicación efectiva</strong>: Grupo de WhatsApp/Telegram para dudas rápidas. Para temas técnicos, usen issues en GitHub o Slack.</li>
+        <li><strong>Control de versiones con Git</strong>: Cada integrante trabaja en su rama (<code>feature/inventario</code>, <code>feature/backend</code>). Hagan pull requests para integrar cambios al <code>main</code>.</li>
+        <li><strong>Pruebas colaborativas</strong>: El Integrante 5 puede crear un documento compartido para registrar bugs con módulo, descripción, responsable y estado.</li>
+        <li><strong>Documentación desde el inicio</strong>: Cada integrante debe documentar su código. El Integrante 5 unificará todo al final.</li>
+      </ul>
+    </div>
+
+    <!-- Pasos Inmediatos -->
+    <div class="section">
+      <h2 class="section-title">🚀 Pasos Inmediatos para Empezar HOY</h2>
+      <ol class="steps-list">
+        <li><strong>Crear el repositorio en GitHub</strong>: Un integrante crea el repositorio <code>proyecto-atencion-estudiantes</code> y comparte el enlace con el equipo.</li>
+        <li><strong>Asignar tareas</strong>: Cada integrante elige su módulo según habilidades.</li>
+        <li><strong>Configurar el entorno</strong>:
+          <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+            <li>Integrante 1: Instalar MySQL Workbench y crear esquema inicial</li>
+            <li>Integrante 2: Instalar Python/Node.js y crear proyecto base</li>
+            <li>Integrante 3: Instalar Node.js y crear proyecto React</li>
+            <li>Integrante 4: Coordinar conexión del inventario</li>
+            <li>Integrante 5: Crear README.md inicial</li>
+          </ul>
+        </li>
+        <li><strong>Primera reunión</strong>: Definir fechas de entrega parciales y acordar canales de comunicación.</li>
+      </ol>
+    </div>
+
+    <!-- Mensaje Final -->
+    <div class="final-message">
+      <p>"Chicos, el éxito de este proyecto depende de que cada uno cumpla con su parte y se comunique. Si alguien se atora, avise de inmediato para que el equipo lo ayude. Usen GitHub para compartir código y Trello/Notion para organizar tareas. ¡Vamos por un sistema que funcione y nos deje orgullosos!"</p>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="cta-section">
+      <h2>📢 ¿Listos para comenzar?</h2>
+      <p>Esta web contiene toda la información necesaria para que tu equipo trabaje de forma organizada y eficiente.</p>
+      <div class="cta-buttons">
+        <a href="#" class="btn btn-primary" onclick="alert('💡 Consejo: Guarda esta página como PDF para tenerla siempre a mano'); return false;">
+          📥 Descargar como PDF
+        </a>
+        <a href="https://github.com/new" target="_blank" class="btn btn-secondary">
+          🐙 Crear Repositorio en GitHub
+        </a>
+        <button class="btn btn-secondary" onclick="window.print()">
+          🖨️ Imprimir esta página
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      <p>🏥 Sistema de Atención Estudiantil • Proyecto Colaborativo • 2026</p>
+      <p style="margin-top: 0.5rem; font-size: 0.9rem; color: var(--gray);">
+        Desarrollado con ❤️ para equipos que buscan eficiencia y calidad
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // Funcionalidad para colapsar/expandir secciones (opcional)
+    document.querySelectorAll('.collapsible').forEach(button => {
+      button.addEventListener('click', () => {
+        const content = button.nextElementSibling;
+        const icon = button.querySelector('.toggle-icon');
+        content.classList.toggle('active');
+        button.classList.toggle('active');
+      });
+    });
+
+    // Efecto de animación al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+      const cards = document.querySelectorAll('.module-card');
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(20px)';
+          card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+          
+          setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }, 100);
+        }, 200 * index);
+      });
+    });
+  </script>
+</body>
+</html>
